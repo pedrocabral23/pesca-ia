@@ -1,0 +1,16 @@
+PESCA IA — PWA inicial
+
+Esta versão roda como aplicativo web instalável no iPhone. Ela consulta a API Open-Meteo para previsão por coordenadas e usa geocodificação para buscar locais.
+
+COMO INSTALAR PELO IPHONE
+1. Os arquivos precisam ser publicados em uma hospedagem HTTPS (por exemplo, GitHub Pages).
+2. Abra o endereço publicado no Safari.
+3. Toque em Compartilhar > Adicionar à Tela de Início.
+4. Abra pelo ícone Pesca IA.
+
+IMPORTANTE
+- O ZIP ainda não é um app instalado; é o projeto-fonte.
+- Para instalar como PWA, é obrigatório publicar os arquivos em endereço HTTPS.
+- A versão atual usa uma análise heurística transparente, não um modelo generativo de IA. A conexão com IA real requer um serviço intermediário seguro; não se deve colocar chave secreta de API no JavaScript público.
+- A pressão consultada é previsão meteorológica do ponto selecionado. O sensor físico do iPhone mede a pressão no local do aparelho e não deve ser confundido com a pressão de uma represa distante.
+- O índice não prevê captura e não substitui observação local, segurança ou regras de pesca.
