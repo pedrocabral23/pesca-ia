@@ -1,82 +1,14 @@
 const $=id=>document.getElementById(id);
-let point={name:"Três Marias, Minas Gerais",lat:-18.205,lon:-45.255}, forecast=null;
+let point={name:"Três Marias, Minas Gerais",lat:-18.205,lon:-45.255},forecast=null;
 const fmt=(v,d=0)=>v==null?"—":Number(v).toFixed(d);
-async function searchPlace(){
- const q=$("place").value.trim();if(!q)return;
- $("placeStatus").textContent="Pesquisando local…";
- try{
-  const u=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=pt&format=json`;
-  const r=await fetch(u);const j=await r.json();
-  if(!j.results?.length)throw Error("Local não encontrado. Tente cidade, rio ou represa próxima.");
-  const p=j.results[0];point={name:[p.name,p.admin1,p.country].filter(Boolean).join(", "),lat:p.latitude,lon:p.longitude};
-  $("place").value=point.name;await loadWeather();
- }catch(e){$("placeStatus").textContent=e.message}
-}
-async function locate(){
- if(!navigator.geolocation){$("placeStatus").textContent="GPS não disponível neste navegador.";return}
- $("placeStatus").textContent="Obtendo sua localização…";
- navigator.geolocation.getCurrentPosition(async pos=>{
- point={name:"Minha localização",lat:pos.coords.latitude,lon:pos.coords.longitude};
- $("place").value=point.name;await loadWeather();
- },()=>{$("placeStatus").textContent="Permita o acesso à localização nas configurações do Safari."},{enableHighAccuracy:true,timeout:12000});
-}
-async function loadWeather(){
- $("placeStatus").textContent=`Consultando previsão para ${point.name}`;
- $("coords").textContent=`${point.lat.toFixed(4)}, ${point.lon.toFixed(4)}`;
- try{
- const hourly="temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m,surface_pressure,pressure_msl,cloud_cover";
- const url=`https://api.open-meteo.com/v1/forecast?latitude=${point.lat}&longitude=${point.lon}&hourly=${hourly}&forecast_days=3&timezone=auto`;
- const res=await fetch(url);if(!res.ok)throw Error("Falha ao consultar meteorologia.");forecast=await res.json();
- $("placeStatus").textContent=`Previsão atualizada para ${point.name}`;
- render();
- }catch(e){$("placeStatus").textContent=e.message}
-}
-function render(){
- const h=forecast.hourly, now=new Date(), times=h.time.map(t=>new Date(t));
- let idx=times.findIndex(t=>t>=now);if(idx<0)idx=0;
- const get=(key,i=idx)=>h[key]?.[i]??null;
- const p=get("surface_pressure")??get("pressure_msl");
- $("pressure").textContent=fmt(p,1);$("wind").textContent=fmt(get("wind_speed_10m"));
- $("temp").textContent=fmt(get("temperature_2m"));$("rain").textContent=fmt(get("precipitation_probability"));
- $("humidity").textContent=fmt(get("relative_humidity_2m"));$("cloud").textContent=fmt(get("cloud_cover"));
- const wind=get("wind_speed_10m"),rain=get("precipitation_probability"),temp=get("temperature_2m"),cloud=get("cloud_cover");
- let score=50,notes=[];
- if(wind!=null){if(wind<=12){score+=8;notes.push("Vento fraco pode facilitar o controle da isca.");}else if(wind>=28){score-=10;notes.push("Vento forte pode dificultar a pescaria.");}}
- if(rain!=null){if(rain>=20&&rain<=60){score+=5;notes.push("Possibilidade moderada de chuva: observe mudanças no tempo.");}else if(rain>=80){score-=5;notes.push("Chance alta de chuva; acompanhe alertas e segurança.");}}
- if(temp!=null&&temp>=20&&temp<=29){score+=5;notes.push("Temperatura do ar em faixa amena.");}
- if(cloud!=null&&cloud>=20&&cloud<=75){score+=3;notes.push("Nebulosidade moderada pode reduzir a incidência direta de luz.");}
- score=Math.max(10,Math.min(95,score));
- const verdict=score>=70?"Condições promissoras":score>=50?"Condições intermediárias":"Condições pouco favoráveis";
- $("score").innerHTML=`${score}<small>/100</small>`;$("verdict").textContent=verdict;$("meterFill").style.width=score+"%";
- $("summary").textContent="Estimativa ambiental experimental para o ponto escolhido.";
- const species=$("species").value;
- $("advice").innerHTML=`<b>${species}:</b> ${speciesAdvice(species)}<br><br>${notes.join(" ")||"Aguardando mais variáveis."} A pressão deve ser avaliada pela tendência, não por um valor isolado.`;
- $("aiText").textContent=`Para ${species} em ${point.name}: ${verdict.toLowerCase()}. O índice atual é ${score}/100 e considera variáveis meteorológicas disponíveis. Ainda não é uma IA generativa nem uma previsão garantida de atividade ou captura.`;
- $("hourly").innerHTML="";
- for(let i=idx;i<Math.min(idx+24,h.time.length);i+=3){
- const d=new Date(h.time[i]);const label=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
- $("hourly").insertAdjacentHTML("beforeend",`<div class="hour"><span>${label}</span><b>${fmt(h.temperature_2m?.[i])}°</b><span>Vento ${fmt(h.wind_speed_10m?.[i])}</span><span>Chuva ${fmt(h.precipitation_probability?.[i])}%</span></div>`);
- }
- const vals=(h.surface_pressure||h.pressure_msl||[]).slice(idx,idx+12).filter(Number.isFinite);
- const min=Math.min(...vals),max=Math.max(...vals);
- $("pressureTrend").innerHTML=vals.map(v=>`<div class="bar" title="${v.toFixed(1)} hPa" style="height:${18+(v-min)/(max-min||1)*58}px"></div>`).join("");
- const delta=vals.length>1?vals.at(-1)-vals[0]:0;
- $("pressureChange").textContent=vals.length>1?`Variação prevista no período: ${delta>0?"+":""}${delta.toFixed(1)} hPa (${delta>0?"subindo":delta<0?"caindo":"estável"}).`:"Sem dados suficientes para tendência.";
-}
-function speciesAdvice(s){
- const map={
- "Tucunaré":"observe períodos de menor luminosidade, estruturas, temperatura da água e atividade de forrageamento. O clima sozinho não determina a ação.",
- "Traíra":"procure vegetação, margens abrigadas e estruturas; vento e chuva podem alterar a apresentação da isca.",
- "Dourado":"considere correnteza, oxigenação, nível do rio e regras locais; segurança e condições do curso d'água são fundamentais.",
- "Tilápia":"temperatura da água, alimentação e profundidade costumam ser relevantes; a temperatura do ar é apenas uma aproximação.",
- "Pacu":"avalie alimentação natural, nível da água e características do ambiente, além do clima.",
- "Piapara":"correnteza, nível do rio e disponibilidade de alimento são fatores importantes.",
- "Curimbatá":"considere correnteza, turbidez e condições do rio; previsão do tempo é apenas parte da análise.",
- "Black bass":"observe temperatura da água, luminosidade, vento e estruturas submersas.",
- "Outra espécie de água doce":"selecione espécie e ambiente com atenção à temperatura da água, nível, correnteza e comportamento local."
- };return map[s]||map["Outra espécie de água doce"];
-}
-$("search").addEventListener("click",searchPlace);$("place").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace()});
-$("locate").addEventListener("click",locate);$("refresh").addEventListener("click",loadWeather);$("species").addEventListener("change",()=>{if(forecast)render()});
-loadWeather();
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+async function searchPlace(){const q=$("place").value.trim();if(!q)return;$("placeStatus").textContent="Pesquisando local…";try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=pt&format=json`);const j=await r.json();if(!j.results?.length)throw Error("Local não encontrado. Tente cidade, rio ou represa próxima.");const p=j.results[0];point={name:[p.name,p.admin1,p.country].filter(Boolean).join(", "),lat:p.latitude,lon:p.longitude};$("place").value=point.name;await loadWeather()}catch(e){$("placeStatus").textContent=e.message}}
+async function locate(){if(!navigator.geolocation){$("placeStatus").textContent="GPS não disponível neste navegador.";return}$("placeStatus").textContent="Obtendo sua localização…";navigator.geolocation.getCurrentPosition(async pos=>{point={name:"Minha localização",lat:pos.coords.latitude,lon:pos.coords.longitude};$("place").value=point.name;await loadWeather()},()=>{$("placeStatus").textContent="Permita o acesso à localização nas configurações do Safari."},{enableHighAccuracy:true,timeout:12000})}
+async function loadWeather(){$("placeStatus").textContent=`Consultando previsão para ${point.name}`;$("coords").textContent=`${point.lat.toFixed(4)}, ${point.lon.toFixed(4)}`;try{const hourly="temperature_2m,relative_humidity_2m,precipitation_probability,wind_speed_10m,surface_pressure,pressure_msl,cloud_cover";const daily="weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,surface_pressure_mean";const url=`https://api.open-meteo.com/v1/forecast?latitude=${point.lat}&longitude=${point.lon}&hourly=${hourly}&daily=${daily}&forecast_days=7&timezone=auto`;const res=await fetch(url);if(!res.ok)throw Error("Falha ao consultar meteorologia.");forecast=await res.json();$("placeStatus").textContent=`Previsão atualizada para ${point.name}`;render()}catch(e){$("placeStatus").textContent=e.message}}
+function render(){const h=forecast.hourly,d=forecast.daily,now=new Date(),times=h.time.map(t=>new Date(t));let idx=times.findIndex(t=>t>=now);if(idx<0)idx=0;const get=(key,i=idx)=>h[key]?.[i]??null;const p=get("surface_pressure")??get("pressure_msl");$("pressure").textContent=fmt(p,1);$("wind").textContent=fmt(get("wind_speed_10m"));$("temp").textContent=fmt(get("temperature_2m"));$("rain").textContent=fmt(get("precipitation_probability"));$("humidity").textContent=fmt(get("relative_humidity_2m"));$("cloud").textContent=fmt(get("cloud_cover"));
+ const species=$("species").value;let score=50,notes=[];const wind=get("wind_speed_10m"),rain=get("precipitation_probability"),temp=get("temperature_2m"),cloud=get("cloud_cover");if(wind!=null){if(wind<=12){score+=8;notes.push("vento fraco, favorável ao controle da isca")}else if(wind>=28){score-=10;notes.push("vento forte, que pode dificultar a pescaria")}}if(rain!=null){if(rain>=20&&rain<=60){score+=5;notes.push("chance moderada de chuva")}else if(rain>=80){score-=5;notes.push("chance elevada de chuva")}}if(temp!=null&&temp>=20&&temp<=29){score+=5;notes.push("temperatura do ar amena")}if(cloud!=null&&cloud>=20&&cloud<=75){score+=3;notes.push("nebulosidade moderada")};score=Math.max(10,Math.min(95,score));const verdict=score>=70?"Condições promissoras":score>=50?"Condições intermediárias":"Condições pouco favoráveis";$("score").innerHTML=`${score}<small>/100</small>`;$("verdict").textContent=verdict;$("meterFill").style.width=score+"%";$("summary").textContent=`Estimativa ambiental para ${point.name}. Não representa probabilidade de captura.`;$("advice").innerHTML=`<b>${species}:</b> ${speciesAdvice(species)}<br><br>${notes.join("; ")||"Poucos fatores relevantes identificados."} A pressão deve ser avaliada pela tendência, não por um valor isolado.`;$("aiText").textContent=`Resumo: para ${species}, o cenário atual é ${verdict.toLowerCase()} (${score}/100). ${notes.length?"Os fatores observados são: "+notes.join(", ")+".":"Os dados atuais não apontam um fator meteorológico dominante."} Observe também estrutura, profundidade, temperatura da água, nível e comportamento dos peixes. A análise é automática e experimental; não é uma IA generativa nem garante capturas.`;
+ $("hourly").innerHTML="";for(let i=idx;i<Math.min(idx+24,h.time.length);i+=3){const dt=new Date(h.time[i]);$("hourly").insertAdjacentHTML("beforeend",`<div class="hour"><span>${dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</span><b>${fmt(h.temperature_2m?.[i])}°</b><span>Vento ${fmt(h.wind_speed_10m?.[i])}</span><span>Chuva ${fmt(h.precipitation_probability?.[i])}%</span></div>`)}
+ const vals=(h.surface_pressure||h.pressure_msl||[]).slice(idx,idx+12).filter(Number.isFinite),min=Math.min(...vals),max=Math.max(...vals);$("pressureTrend").innerHTML=vals.map(v=>`<div class="bar" title="${v.toFixed(1)} hPa" style="height:${18+(v-min)/(max-min||1)*58}px"></div>`).join("");const delta=vals.length>1?vals.at(-1)-vals[0]:0;$("pressureChange").textContent=vals.length>1?`Variação prevista: ${delta>0?"+":""}${delta.toFixed(1)} hPa (${delta>0?"subindo":delta<0?"caindo":"estável"}).`:"Sem dados suficientes para tendência.";
+ renderDays(d,species)}
+function renderDays(d,species){const el=$("dailyForecast");el.innerHTML="";let best={score:-999,date:""};const names=["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];for(let i=0;i<d.time.length;i++){let s=50,w=d.wind_speed_10m_max[i],r=d.precipitation_probability_max[i],t=d.temperature_2m_max[i],pr=d.surface_pressure_mean[i];if(w<=12)s+=12;else if(w>=28)s-=15;else if(w>=20)s-=6;if(r>=80)s-=15;else if(r>=50)s-=7;else if(r>=20)s+=3;if(t>=21&&t<=30)s+=7;else if(t<16||t>34)s-=5;if(i>0&&Number.isFinite(pr)&&Number.isFinite(d.surface_pressure_mean[i-1])){const change=pr-d.surface_pressure_mean[i-1];if(change>0.5)s+=3;else if(change< -1)s-=4} s=Math.max(10,Math.min(95,s));const label=names[new Date(d.time[i]+"T12:00:00").getDay()];const quality=s>=70?"Promissor":s>=50?"Intermediário":"Pouco favorável";if(s>best.score)best={score:s,date:label};let why=[];why.push(w<=12?"vento fraco":w>=28?"vento forte":"vento moderado");why.push(r>=60?"chuva provável":r<=20?"baixa chance de chuva":"chance moderada de chuva");why.push(`pressão média ${fmt(pr,0)} hPa`);el.insertAdjacentHTML("beforeend",`<article class="daycard"><div class="daytop"><b>${i===0?"Hoje":label}</b><strong>${quality} · ${s}/100</strong></div><div class="daytemps">${fmt(d.temperature_2m_min[i])}° / ${fmt(t)}°C</div><div class="daydetails">Chuva: ${fmt(r)}% · Vento máx.: ${fmt(w)} km/h · ${fmt(d.precipitation_sum[i],1)} mm</div><div class="daydetails">${why.join(" · ")}</div></article>`)}$("weekSummary").textContent=`Melhor cenário estimado: ${best.date} (${best.score}/100). Para ${species}, use isso como orientação inicial e confirme as condições reais no local. A atividade também depende da água, profundidade, estrutura, alimento e horário.`}
+function speciesAdvice(s){const map={"Tucunaré":"observe períodos de menor luminosidade, estruturas, temperatura da água e atividade de forrageamento.","Traíra":"procure vegetação, margens abrigadas e estruturas.","Dourado":"considere correnteza, oxigenação, nível do rio e regras locais.","Tilápia":"temperatura da água, alimentação e profundidade são relevantes.","Pacu":"avalie alimentação natural, nível da água e características do ambiente.","Piapara":"correnteza, nível do rio e disponibilidade de alimento são importantes.","Curimbatá":"considere correnteza, turbidez e condições do rio.","Black bass":"observe temperatura da água, luminosidade, vento e estruturas submersas."};return map[s]||"avalie as condições da água, nível, correnteza e comportamento local."}
+$("search").addEventListener("click",searchPlace);$("place").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlace()});$("locate").addEventListener("click",locate);$("refresh").addEventListener("click",loadWeather);$("species").addEventListener("change",()=>{if(forecast)render()});loadWeather();if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));

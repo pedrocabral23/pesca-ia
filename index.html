@@ -1,55 +1,12 @@
 <!doctype html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102b31"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Pesca IA">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css"><title>Pesca IA</title>
-</head>
-<body>
-<header class="top"><div><div class="eyebrow">SEU ASSISTENTE DE PESCA</div><h1>🎣 PESCA IA</h1><p>Condições inteligentes para sua próxima pescaria</p></div><button id="locate" class="round" aria-label="Usar minha localização">⌖</button></header>
-<main>
-<section class="panel location">
-<label for="place">LOCAL DE PESCA</label>
-<div class="searchrow"><input id="place" value="Três Marias, Minas Gerais" placeholder="Represa, rio, cidade..."><button id="search">Buscar</button></div>
-<div id="placeStatus" class="muted">Local inicial de demonstração. Pesquise qualquer lugar.</div>
-<div class="coords" id="coords">18.2050° S, 45.2550° W</div>
-</section>
-<section class="hero panel">
-<div class="herohead"><div><div class="eyebrow">ÍNDICE DE CONDIÇÕES</div><h2 id="verdict">Buscando condições…</h2></div><div class="score" id="score">—<small>/100</small></div></div>
-<p id="summary" class="muted">Consultando a previsão meteorológica do local selecionado.</p>
-<div class="meter"><span id="meterFill"></span></div>
-<div class="smallnote">Índice experimental de condições ambientais — não é probabilidade de captura.</div>
-</section>
-<section class="grid">
-<div class="metric panel"><span>Pressão</span><strong id="pressure">—</strong><small>hPa · previsão local</small></div>
-<div class="metric panel"><span>Vento</span><strong id="wind">—</strong><small>km/h</small></div>
-<div class="metric panel"><span>Temperatura</span><strong id="temp">—</strong><small>°C</small></div>
-<div class="metric panel"><span>Chance de chuva</span><strong id="rain">—</strong><small>%</small></div>
-<div class="metric panel"><span>Umidade</span><strong id="humidity">—</strong><small>%</small></div>
-<div class="metric panel"><span>Nebulosidade</span><strong id="cloud">—</strong><small>%</small></div>
-</section>
-<section class="panel">
-<div class="sectionhead"><div><div class="eyebrow">ANÁLISE POR ESPÉCIE</div><h2>Qual peixe você procura?</h2></div></div>
-<select id="species"><option>Tucunaré</option><option>Traíra</option><option>Dourado</option><option>Tilápia</option><option>Pacu</option><option>Piapara</option><option>Curimbatá</option><option>Black bass</option><option>Outra espécie de água doce</option></select>
-<div id="advice" class="advice">A análise aparecerá quando os dados forem carregados.</div>
-</section>
-<section class="panel">
-<div class="sectionhead"><div><div class="eyebrow">PRÓXIMAS 24 HORAS</div><h2>Janela de pesca</h2></div><button id="refresh" class="ghost">Atualizar ↻</button></div>
-<div id="hourly" class="hours"><div class="muted">Carregando previsão…</div></div>
-</section>
-<section class="panel">
-<div class="eyebrow">TENDÊNCIA BAROMÉTRICA</div><h2>Pressão nas próximas horas</h2>
-<div id="pressureTrend" class="trend"></div><div id="pressureChange" class="muted smallnote">Aguardando dados.</div>
-<p class="smallnote">O gráfico usa pressão atmosférica prevista no ponto de pesca. O barômetro físico do iPhone, quando acessível, mede apenas o local onde o aparelho está.</p>
-</section>
-<section class="panel">
-<div class="eyebrow">ASSISTENTE PESCA IA</div><h2>Interpretação das condições</h2>
-<p id="aiText">A análise automática inicial combina clima, vento, chuva, temperatura e pressão. A integração com um modelo de IA remoto será adicionada numa próxima etapa.</p>
-</section>
-<footer>Pesca IA · Versão inicial 0.1<br>Consulte alertas meteorológicos, regras locais e condições de segurança antes de pescar.</footer>
-</main>
-<script src="app.js"></script>
-</body></html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#102b31"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pesca IA"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="style.css"><title>Pesca IA</title></head><body>
+<header class="top"><div><div class="eyebrow">SEU ASSISTENTE DE PESCA</div><h1>🎣 PESCA IA</h1><p>Condições inteligentes para sua próxima pescaria</p></div><button id="locate" class="round" aria-label="Usar minha localização">⌖</button></header><main>
+<section class="panel location"><label for="place">LOCAL DE PESCA</label><div class="searchrow"><input id="place" value="Três Marias, Minas Gerais" placeholder="Represa, rio, cidade..."><button id="search">Buscar</button></div><div id="placeStatus" class="muted">Pesquise o local de pesca.</div><div class="coords" id="coords"></div></section>
+<section class="hero panel"><div class="herohead"><div><div class="eyebrow">ÍNDICE DE CONDIÇÕES</div><h2 id="verdict">Buscando condições…</h2></div><div class="score" id="score">—<small>/100</small></div></div><p id="summary" class="muted">Consultando a previsão meteorológica.</p><div class="meter"><span id="meterFill"></span></div><div class="smallnote">Índice experimental — não é probabilidade de captura.</div></section>
+<section class="grid"><div class="metric panel"><span>Pressão</span><strong id="pressure">—</strong><small>hPa · previsão local</small></div><div class="metric panel"><span>Vento</span><strong id="wind">—</strong><small>km/h</small></div><div class="metric panel"><span>Temperatura</span><strong id="temp">—</strong><small>°C</small></div><div class="metric panel"><span>Chance de chuva</span><strong id="rain">—</strong><small>%</small></div><div class="metric panel"><span>Umidade</span><strong id="humidity">—</strong><small>%</small></div><div class="metric panel"><span>Nebulosidade</span><strong id="cloud">—</strong><small>%</small></div></section>
+<section class="panel"><div class="sectionhead"><div><div class="eyebrow">ANÁLISE POR ESPÉCIE</div><h2>Qual peixe você procura?</h2></div></div><select id="species"><option>Tucunaré</option><option>Traíra</option><option>Dourado</option><option>Tilápia</option><option>Pacu</option><option>Piapara</option><option>Curimbatá</option><option>Black bass</option><option>Outra espécie de água doce</option></select><div id="advice" class="advice">A análise aparecerá quando os dados forem carregados.</div></section>
+<section class="panel"><div class="sectionhead"><div><div class="eyebrow">PRÓXIMAS 24 HORAS</div><h2>Janela de pesca</h2></div><button id="refresh" class="ghost">Atualizar ↻</button></div><div id="hourly" class="hours"><div class="muted">Carregando previsão…</div></div></section>
+<section class="panel"><div class="eyebrow">PREVISÃO ESTENDIDA</div><h2>Próximos 7 dias</h2><p class="muted">Comparativo diário de vento, chuva, temperatura e pressão.</p><div id="dailyForecast" class="dailylist"><div class="muted">Carregando previsão…</div></div></section>
+<section class="panel"><div class="eyebrow">RESUMO DA SEMANA</div><h2>Interpretação para a pescaria</h2><p id="weekSummary" class="advice">Aguardando dados dos próximos dias.</p></section>
+<section class="panel"><div class="eyebrow">TENDÊNCIA BAROMÉTRICA</div><h2>Pressão nas próximas horas</h2><div id="pressureTrend" class="trend"></div><div id="pressureChange" class="muted smallnote">Aguardando dados.</div><p class="smallnote">Pressão prevista no ponto de pesca. O barômetro físico do iPhone mede apenas o local onde o aparelho está.</p></section>
+<section class="panel"><div class="eyebrow">ASSISTENTE PESCA IA</div><h2>Interpretação das condições</h2><p id="aiText">A análise automática combina clima, vento, chuva, temperatura e pressão. É uma estimativa experimental, não uma previsão garantida de atividade ou captura.</p></section><footer>Pesca IA · Versão 0.2<br>Consulte alertas meteorológicos, regras locais e condições de segurança antes de pescar.</footer></main><script src="app.js"></script></body></html>
